@@ -23,6 +23,13 @@ router.post(
      validationControllers.uploadLearningAgreement
     ); 
 
+router.get(
+    "/:versionId/learning-agreement/status",
+    isAuth,
+    hasRole(["students"]),
+    validationControllers.getLearningAgreementUploadStatusController
+);
+
 router.post(
     "/:versionId/records-file",
      isAuth,
@@ -35,6 +42,13 @@ router.post(
      validate(uploadDocumentSchema),
      validationControllers.uploadRecordsFile
     );
+
+router.get(
+    "/:versionId/records-file/uploaded",
+    isAuth,
+    hasRole(["referents", "staff"]),
+    validationControllers.getUploadedRecordsFile
+);
 
 router.get("/:versionId/documents/:documentId", isAuth, hasRole(["students", "referents", "staff"]), validationControllers.getDocumentById);
 router.get("/:versionId/learning-agreement", isAuth, hasRole(["students", "referents", "staff"]), validationControllers.getLearningAgreement);

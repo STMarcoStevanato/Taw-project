@@ -69,19 +69,19 @@
   }
   
   .stat-unread {
-    color: var(--p-blue-500, #3b82f6);
+    color: var(--app-primary);
     background: color-mix(
       in srgb,
-      var(--p-blue-500, #3b82f6) 12%,
+      var(--app-primary) 12%,
       transparent
     );
   }
   
   .stat-read {
-    color: var(--p-green-500, #22c55e);
+    color: var(--app-muted);
     background: color-mix(
       in srgb,
-      var(--p-green-500, #22c55e) 12%,
+      var(--app-muted) 12%,
       transparent
     );
   }

@@ -236,7 +236,7 @@ export const editApplication = async (
     let newState: number;
     if (Number(application.current_state_id) === STATES.MOBILITY_IN_PROGRESS) {
 
-        newState = STATES.AWAITING_CHANGES_APPROVAL;
+        newState = STATES.AWAITING_LEARNING_AGREEMENT;
 
         if (
             Number(application.host_institution_id) !== host_institution_id ||

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { UploadLearningAgreement, getDocumentLearningAgreement, getDocumentRecordsFile, getDocumentFileService, UploadTraqnscriptOfRecords, deleteTranscriptRecordsByIdService } from "../services/document.service";
+import { UploadLearningAgreement, getDocumentLearningAgreement, getDocumentRecordsFile, getDocumentFileService, getLearningAgreementUploadStatus, getUploadedTranscriptRecordsFile, UploadTraqnscriptOfRecords, deleteTranscriptRecordsByIdService } from "../services/document.service";
 import { generateRecordsFile, generateLearningAgreement } from "../services/pdfService";
 
 export const uploadLearningAgreement = async (
@@ -17,6 +17,25 @@ export const uploadLearningAgreement = async (
         return res.status(201).json({
             status: "success",
             data: newLearningAgreement,
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getLearningAgreementUploadStatusController = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const versionId = Number(req.params.versionId);
+        const userId = (req as any).user?.user_id;
+        const result = await getLearningAgreementUploadStatus(versionId, userId);
+
+        return res.status(200).json({
+            status: "success",
+            data: result,
         });
     } catch (err) {
         next(err);
@@ -105,6 +124,28 @@ export const getRecordsFile = async (
         const doc = generateRecordsFile(result);
         doc.pipe(res);
 
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getUploadedRecordsFile = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const versionId = Number(req.params.versionId);
+        const userId = Number((req as any).user?.user_id);
+        const fileData = await getUploadedTranscriptRecordsFile(versionId, userId);
+
+        res.setHeader("Content-Type", fileData.mime_type);
+        res.setHeader(
+            "Content-Disposition",
+            'attachment; filename="Transcript_of_Records.pdf"'
+        );
+
+        return res.sendFile(fileData.absolutePath);
     } catch (err) {
         next(err);
     }

@@ -75,11 +75,11 @@ npm start
 
 ## Security Architecture
 
-This backend implements a modern, highly secure architecture designed to prevent common web vulnerabilities like XSS and CSRF:
+The API stores its signed JWT in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. `HttpOnly` prevents scripts from reading the token, but does not prevent an XSS payload from attempting authenticated actions in the user's browser.
 
-- **XSS Protection (Session Security)**: Authentication tokens (JWT) are stored inside HttpOnly, Secure, SameSite=Lax cookies. Since they are marked as HttpOnly, they are completely invisible to client-side JavaScript, preventing hackers from stealing sessions via malicious scripts.
-- **CSRF Protection (Double-Submit Cookie)**: To protect sensitive actions against Cross-Site Request Forgery, a random CSRF token is generated upon login. Unsafe HTTP methods (POST, PUT, DELETE) require the client to read this token from the browser cookies and send it back inside the X-XSRF-TOKEN HTTP request header. The server then validates if both values match.
-- **CORS Policy**: Explicitly configured using the cors middleware with credentials: true. This setup strictly restricts API communication and cookie sharing to the authorized frontend origin (e.g., Angular on port 4200).
+Mutating requests (`POST`, `PUT`, `DELETE`) also use a double-submit CSRF token: the frontend sends the `XSRF-TOKEN` cookie value in the `X-XSRF-TOKEN` header, and the backend requires the values to match. CORS allows the configured local frontend and API origins with credentials.
+
+See [Cookie-based authentication](../docs/autenticazione-cookie.md) for the full login, request, CSRF, logout, and troubleshooting flow.
 
 
 ---

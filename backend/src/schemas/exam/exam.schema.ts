@@ -19,7 +19,8 @@ export const createExamBodySchema = registry.register(
     foreign_score: z
       .number()
       .int()
-      .min(0, { message: "Score cannot be negative." })
+      .min(18, { message: "Score cannot be less than 18." })
+      .max(30, { message: "Score cannot exceed 30." })
       .openapi({ example: 28 }),
   })
 );

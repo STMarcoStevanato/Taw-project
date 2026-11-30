@@ -11,6 +11,7 @@ import { ApplicationPage } from './features/applications/application-page/applic
 import { ApplicationManage } from './features/applications/application-manage/application-manage';
 
 import { NotificationList } from './features/notifications/notification-list/notification-list';
+import { Gradebook } from './features/applications/gradebook/gradebook';
 
 export const routes: Routes = [
     {
@@ -38,6 +39,10 @@ export const routes: Routes = [
             {
                 path: 'applications',
                 component: ApplicationPage
+            },
+            {
+                path: 'gradebook',
+                component: Gradebook
             },
             {
                 path: 'applications/:applicationId/manage',

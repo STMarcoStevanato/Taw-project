@@ -169,6 +169,47 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/versions/{versionId}/learning-agreement/status",
+  summary: "Check whether a learning agreement has been uploaded",
+  description:
+    "Returns whether the authenticated student has uploaded a Learning Agreement for the specified application version.",
+  tags: ["Documents"],
+  security: [
+    {
+      XSRFToken: [],
+    },
+  ],
+  request: {
+    params: VersionParamsSchema,
+  },
+  responses: {
+    200: {
+      description: "Learning Agreement upload status retrieved successfully.",
+      content: {
+        "application/json": {
+          schema: z.object({
+            status: z.literal("success"),
+            data: z.object({
+              uploaded: z.boolean(),
+            }),
+          }),
+        },
+      },
+    },
+    401: {
+      description: "Unauthorized - User is not authenticated.",
+    },
+    403: {
+      description: "Forbidden - User does not own this application version.",
+    },
+    404: {
+      description: "Not Found - Application version or application does not exist.",
+    },
+  },
+});
+
+registry.registerPath({
+  method: "get",
   path: "/versions/{versionId}/records-file",
   summary: "Download the Transcript of Records PDF document",
   description:
@@ -272,6 +313,46 @@ registry.registerPath({
     },
     500: {
       description: "Internal Server Error - File processing or storage error.",
+    },
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/versions/{versionId}/records-file/uploaded",
+  summary: "Download the uploaded Transcript of Records",
+  description:
+    "Downloads the Transcript of Records PDF uploaded by the student. Available to the assigned referent while the transcript is awaiting review and to staff during or after the final review.",
+  tags: ["Documents"],
+  security: [
+    {
+      XSRFToken: [],
+    },
+  ],
+  request: {
+    params: VersionParamsSchema,
+  },
+  responses: {
+    200: {
+      description: "Uploaded Transcript of Records downloaded successfully.",
+      content: {
+        "application/pdf": {
+          schema: z.string().openapi({
+            type: "string",
+            format: "binary",
+            description: "The uploaded Transcript of Records PDF file.",
+          }),
+        },
+      },
+    },
+    401: {
+      description: "Unauthorized - User is not authenticated.",
+    },
+    403: {
+      description: "Forbidden - User is not authorized to access this transcript.",
+    },
+    404: {
+      description: "Not Found - Uploaded Transcript of Records not found.",
     },
   },
 });

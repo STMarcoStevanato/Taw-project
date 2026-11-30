@@ -1,2 +1,36 @@
-/* You can add global styles to this file, and also import other style files */
 @import "primeicons/primeicons.css";
+
+:root {
+  --app-font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  --app-primary: #1d4ed8;
+  --app-primary-hover: #1e40af;
+  --app-background: #f7f9fc;
+  --app-surface: #ffffff;
+  --app-ink: #172b4d;
+  --app-muted: #64748b;
+  --app-border: #e2e8f0;
+  --app-danger: #dc2626;
+  --p-font-family: var(--app-font-family);
+
+  font-family: var(--app-font-family);
+  color: var(--app-ink);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-background);
+  color: var(--app-ink);
+  font-family: var(--app-font-family);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

@@ -12,9 +12,11 @@
         </div>
 
         <p>
-            Verifica il piano di studi e il documento
-            presentato dallo studente prima di esprimere
-            una valutazione.
+            @if (isTranscriptReview()) {
+                Verifica il Transcript of Records presentato dallo studente prima di esprimere una valutazione.
+            } @else {
+                Verifica il piano di studi e il documento presentato dallo studente prima di esprimere una valutazione.
+            }
         </p>
 
         <span class="version-info">
@@ -29,17 +31,19 @@
 
     <div class="review-actions">
 
-        <p-button
-            label="Rifiuta Learning Agreement"
-            icon="pi pi-times"
-            severity="danger"
-            [outlined]="true"
-            [disabled]="submitting()"
-            (onClick)="openReview(false)"
-        />
+        @if (!isTranscriptReview()) {
+            <p-button
+                label="Rifiuta Learning Agreement"
+                icon="pi pi-times"
+                severity="danger"
+                [outlined]="true"
+                [disabled]="submitting()"
+                (onClick)="openReview(false)"
+            />
+        }
 
         <p-button
-            label="Approva Learning Agreement"
+            [label]="isTranscriptReview() ? 'Approva Transcript' : 'Approva Learning Agreement'"
             icon="pi pi-check"
             severity="success"
             [disabled]="submitting()"
@@ -94,11 +98,20 @@
         @if (approved()) {
 
             <p>
-                Confermi l'approvazione del Learning Agreement
-                relativo alla versione selezionata?
+                @if (isTranscriptReview()) {
+                    Confermi l'approvazione del Transcript of Records relativo alla versione selezionata?
+                } @else {
+                    Confermi l'approvazione del Learning Agreement relativo alla versione selezionata?
+                }
             </p>
 
-            @if (isChangesReview()) {
+            @if (isTranscriptReview()) {
+
+                <p-message severity="info">
+                    Dopo l'approvazione, il Transcript passerà alla verifica finale dell'Overseas Office.
+                </p-message>
+
+            } @else if (isChangesReview()) {
 
                 <p-message severity="info">
 
@@ -122,8 +135,11 @@
         } @else {
 
             <p>
-                Indica il motivo per cui non ritieni
-                approvabile il Learning Agreement.
+                @if (isTranscriptReview()) {
+                    Indica il motivo per cui non ritieni approvabile il Transcript of Records.
+                } @else {
+                    Indica il motivo per cui non ritieni approvabile il Learning Agreement.
+                }
             </p>
 
             <div class="form-field">

@@ -116,6 +116,7 @@ getStateSeverity(
   switch (normalizedState) {
 
     case 'created':
+    case 'awaiting learning agreement':
     case 'getting exam score':
       return 'info';
 

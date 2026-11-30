@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TabsModule } from 'primeng/tabs';
 import { DividerModule } from 'primeng/divider';
@@ -23,7 +24,11 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 import { AuthService } from '../../auth/auth.service';
 import { ApplicationService } from '../application.service';
-import { Application, MappingCourse } from '../application.model';
+import {
+    Application,
+    MappingCourse,
+    UpdateMobilityDatesRequest
+} from '../application.model';
 
 import { forkJoin, map } from 'rxjs';
 
@@ -42,6 +47,7 @@ import {
     imports: [
         ButtonModule,
         CardModule,
+        DialogModule,
         TagModule,
         TabsModule,
         DividerModule,
@@ -71,6 +77,14 @@ export class ApplicationManage implements OnInit {
     readonly errorMessage = signal('');
 
     readonly reviewSuccess = signal('');
+    readonly staffApprovalVisible = signal(false);
+    readonly staffApprovalLoading = signal(false);
+    readonly staffApprovalError = signal('');
+    readonly arrivalDate = signal('');
+    readonly departureDate = signal('');
+    readonly mobilityDatesLoading = signal(false);
+    readonly mobilityDatesError = signal('');
+    readonly mobilityDatesSuccess = signal('');
 
     readonly activeTab = signal<string | number>('overview');
 
@@ -109,13 +123,42 @@ export class ApplicationManage implements OnInit {
             && this.stateInfo().responsibleRole === role;
     });
 
-    readonly canUploadLearningAgreement = computed(() =>
+    readonly canEnterMobilityDates = computed(() =>
         this.isStudent() &&
-        this.isLatestVersionSelected() &&
-        [
-            'created',
-            'rejected by referent'
-        ].includes(this.currentState())
+        this.currentState() === 'pre departure completed'
+    );
+
+    readonly canSubmitMobilityDates = computed(() =>
+        !!this.arrivalDate() &&
+        !!this.departureDate() &&
+        this.arrivalDate() < this.departureDate() &&
+        !this.mobilityDatesLoading()
+    );
+
+    readonly canUploadLearningAgreement = computed(() => {
+        const state = this.currentState();
+        const legacyUploadAllowed =
+            state === 'awaiting changes approval' &&
+            this.learningAgreementStatusVersionId() === this.selectedVersionId() &&
+            !this.learningAgreementStatusLoading() &&
+            !this.learningAgreementStatusError() &&
+            !this.learningAgreementUploaded();
+
+        return this.isStudent() &&
+            this.isLatestVersionSelected() &&
+            this.uploadedLearningAgreementVersionId() !== this.selectedVersionId() &&
+            (
+                state === 'created' ||
+                state === 'awaiting learning agreement' ||
+                legacyUploadAllowed
+            );
+    });
+
+    readonly hasUploadedLearningAgreement = computed(() =>
+        this.isStudent() &&
+        this.currentState() === 'awaiting changes approval' &&
+        this.learningAgreementStatusVersionId() === this.selectedVersionId() &&
+        this.learningAgreementUploaded()
     );
 
     readonly mappingCourses = signal<Record<string, MappingCourse[]>>({});
@@ -125,12 +168,19 @@ export class ApplicationManage implements OnInit {
     readonly selectedVersionId = signal<number | null>(null);
 
     readonly downloadingLA = signal(false);
+    readonly downloadingRecords = signal(false);
     readonly uploadingLA = signal(false);
+    readonly uploadingTranscript = signal(false);
 
     readonly editDialogVisible = signal(false);
 
     readonly documentError = signal('');
     readonly documentSuccess = signal('');
+    readonly uploadedLearningAgreementVersionId = signal<number | null>(null);
+    readonly learningAgreementUploaded = signal(false);
+    readonly learningAgreementStatusVersionId = signal<number | null>(null);
+    readonly learningAgreementStatusLoading = signal(false);
+    readonly learningAgreementStatusError = signal('');
 
     readonly versions = computed(() =>
         this.application()?.versions ?? []
@@ -220,6 +270,7 @@ export class ApplicationManage implements OnInit {
 
         return [
             'awaiting learning agreement approval by referent',
+            'awaiting learning agreement',
             'awaiting changes approval',
             'awaiting la changes approval'
         ].includes(this.currentState());
@@ -238,6 +289,91 @@ export class ApplicationManage implements OnInit {
             !this.mappingsLoading() &&
             !this.mappingsError();
     });
+
+    readonly canReviewTranscript = computed(() => {
+        const selected = this.selectedVersion();
+
+        return this.isReferent() &&
+            this.currentState() === 'waiting exam score approval by referent' &&
+            !!selected?.is_active &&
+            !this.mappingsLoading() &&
+            !this.mappingsError();
+    });
+
+    readonly canStaffApprove = computed(() => {
+        const selected = this.selectedVersion();
+        const isStaffApprovalState = [
+            'awaiting learning agreement approval by staff',
+            'waiting exam score approval by staff'
+        ].includes(this.currentState());
+
+        return this.isStaff() &&
+            isStaffApprovalState &&
+            !!selected?.is_active &&
+            !this.staffApprovalLoading();
+    });
+
+    readonly allExamsRecorded = computed(() => {
+        const version = this.selectedVersion();
+
+        return !!version &&
+            version.mapping.length > 0 &&
+            version.mapping.every(mapping => {
+                const foreignCourses = this.getMappingCourses(
+                    mapping.mapping_id,
+                    'foreign'
+                );
+
+                return foreignCourses.length > 0 &&
+                    foreignCourses.every(course =>
+                        course.foreign_score != null &&
+                        !!course.exam_date
+                    );
+            });
+    });
+
+    readonly canGenerateRecordsFile = computed(() => {
+        const version = this.selectedVersion();
+
+        return this.isStudent() &&
+            this.currentState() === 'mobility in progress' &&
+            !!version?.is_active &&
+            !this.mappingsLoading() &&
+            !this.mappingsError() &&
+            this.allExamsRecorded() &&
+            !this.downloadingRecords();
+    });
+
+    readonly canUploadRecordsFile = computed(() =>
+        this.isStudent() &&
+        this.currentState() === 'getting exam score' &&
+        !!this.selectedVersion()?.is_active &&
+        !this.uploadingTranscript()
+    );
+
+    readonly canDownloadUploadedRecordsFile = computed(() => {
+        const selected = this.selectedVersion();
+        const state = this.currentState();
+        const canReferentDownload =
+            this.isReferent() &&
+            state === 'waiting exam score approval by referent';
+        const canStaffDownload =
+            this.isStaff() &&
+            [
+                'waiting exam score approval by staff',
+                'closed'
+            ].includes(state);
+
+        return !!selected?.is_active &&
+            (canReferentDownload || canStaffDownload) &&
+            !this.downloadingRecords();
+    });
+
+    readonly staffApprovalTitle = computed(() =>
+        this.currentState() === 'waiting exam score approval by staff'
+            ? 'Conferma l’approvazione del Transcript of Records?'
+            : 'Conferma l’approvazione del Learning Agreement?'
+    );
 
     readonly canDownloadLearningAgreement = computed(() => {
 
@@ -302,7 +438,8 @@ export class ApplicationManage implements OnInit {
     
         if (
             user.role !== 'students' &&
-            user.role !== 'referents'
+            user.role !== 'referents' &&
+            user.role !== 'staff'
         ) {
     
             this.errorMessage.set(
@@ -315,14 +452,10 @@ export class ApplicationManage implements OnInit {
         }
     
         const request$ = user.role === 'students'
-    
-            ? this.applicationService.getStudentApplications(
-                user.user_id
-            )
-    
-            : this.applicationService.getReferentApplications(
-                user.user_id
-            );
+            ? this.applicationService.getStudentApplications(user.user_id)
+            : user.role === 'referents'
+                ? this.applicationService.getReferentApplications(user.user_id)
+                : this.applicationService.getStaffApplications();
     
         request$.subscribe({
     
@@ -345,6 +478,12 @@ export class ApplicationManage implements OnInit {
                 } else {
     
                     this.application.set(application);
+                    this.arrivalDate.set(
+                        this.toDateInputValue(application.arrival_date)
+                    );
+                    this.departureDate.set(
+                        this.toDateInputValue(application.departure_date)
+                    );
     
                     this.initializeVersion();
                 }
@@ -415,6 +554,10 @@ export class ApplicationManage implements OnInit {
         }).format(new Date(date));
     }
 
+    private toDateInputValue(date: string | null | undefined): string {
+        return date ? date.slice(0, 10) : '';
+    }
+
 
     formatRole(role: string | null): string {
 
@@ -463,6 +606,10 @@ export class ApplicationManage implements OnInit {
         } else {
     
             this.selectedVersionId.set(null);
+            this.learningAgreementStatusVersionId.set(null);
+            this.learningAgreementStatusLoading.set(false);
+            this.learningAgreementUploaded.set(false);
+            this.learningAgreementStatusError.set('');
     
             this.mappingCourses.set({});
         }
@@ -470,7 +617,44 @@ export class ApplicationManage implements OnInit {
 
     selectVersion(versionId: number): void {
         this.selectedVersionId.set(versionId);
+        this.loadLearningAgreementStatus(versionId);
         this.loadMappings();
+    }
+
+    private loadLearningAgreementStatus(versionId: number): void {
+        this.learningAgreementUploaded.set(false);
+        this.learningAgreementStatusVersionId.set(null);
+        this.learningAgreementStatusError.set('');
+
+        if (
+            !this.isStudent() ||
+            this.currentState() !== 'awaiting changes approval'
+        ) {
+            this.learningAgreementStatusLoading.set(false);
+            return;
+        }
+
+        this.learningAgreementStatusLoading.set(true);
+
+        this.applicationService
+            .getLearningAgreementUploadStatus(versionId)
+            .subscribe({
+                next: response => {
+                    if (this.selectedVersionId() !== versionId) return;
+
+                    this.learningAgreementUploaded.set(response.data.uploaded);
+                    this.learningAgreementStatusVersionId.set(versionId);
+                    this.learningAgreementStatusLoading.set(false);
+                },
+                error: () => {
+                    if (this.selectedVersionId() !== versionId) return;
+
+                    this.learningAgreementStatusError.set(
+                        'Non è stato possibile controllare il documento. Aggiorna la pagina e riprova.'
+                    );
+                    this.learningAgreementStatusLoading.set(false);
+                }
+            });
     }
 
     loadMappings(): void {
@@ -593,6 +777,7 @@ export class ApplicationManage implements OnInit {
 
                 next: () => {
                     this.uploadingLA.set(false);
+                    this.uploadedLearningAgreementVersionId.set(version.version_id);
 
                     this.documentSuccess.set(
                         'Learning Agreement caricato correttamente.'
@@ -623,11 +808,204 @@ export class ApplicationManage implements OnInit {
     }
 
     onApplicationReviewed(approved: boolean): void {
+        const isTranscriptReview =
+            this.currentState() === 'waiting exam score approval by referent';
+
         this.reviewSuccess.set(
-            approved
-                ? 'Learning Agreement approvato correttamente.'
-                : 'Learning Agreement rifiutato correttamente.'
+            isTranscriptReview
+                ? approved
+                    ? 'Transcript of Records approvato dal referente.'
+                    : 'Transcript of Records rifiutato dal referente.'
+                : approved
+                    ? 'Learning Agreement approvato correttamente.'
+                    : 'Learning Agreement rifiutato correttamente.'
         );
         this.loadApplication();
+    }
+
+    saveMobilityDates(): void {
+        const application = this.application();
+
+        if (
+            !application ||
+            !this.canEnterMobilityDates() ||
+            !this.canSubmitMobilityDates()
+        ) {
+            return;
+        }
+
+        const data: UpdateMobilityDatesRequest = {
+            arrival_date: this.arrivalDate(),
+            departure_date: this.departureDate()
+        };
+
+        this.mobilityDatesLoading.set(true);
+        this.mobilityDatesError.set('');
+        this.mobilityDatesSuccess.set('');
+
+        this.applicationService
+            .updateMobilityDates(application.application_id, data)
+            .subscribe({
+                next: () => {
+                    this.mobilityDatesLoading.set(false);
+                    this.mobilityDatesSuccess.set(
+                        'Date della mobilità salvate correttamente.'
+                    );
+                    this.loadApplication();
+                },
+                error: error => {
+                    this.mobilityDatesError.set(
+                        error.error?.message ??
+                        'Impossibile salvare le date della mobilità.'
+                    );
+                    this.mobilityDatesLoading.set(false);
+                }
+            });
+    }
+
+    approveAsStaff(): void {
+        const application = this.application();
+        const version = this.selectedVersion();
+
+        if (!application || !version || !this.canStaffApprove()) {
+            return;
+        }
+
+        this.staffApprovalLoading.set(true);
+        this.staffApprovalError.set('');
+
+        this.applicationService
+            .staffApproval(
+                application.application_id,
+                version.version_id
+            )
+            .subscribe({
+                next: () => {
+                    this.staffApprovalVisible.set(false);
+                    this.staffApprovalLoading.set(false);
+                    this.reviewSuccess.set(
+                        this.currentState() ===
+                            'waiting exam score approval by staff'
+                            ? 'Transcript of Records approvato correttamente.'
+                            : 'Learning Agreement approvato correttamente.'
+                    );
+                    this.loadApplication();
+                },
+                error: error => {
+                    this.staffApprovalError.set(
+                        error.error?.message ??
+                        'Impossibile completare l’approvazione staff.'
+                    );
+                    this.staffApprovalLoading.set(false);
+                }
+            });
+    }
+
+    downloadRecordsFile(): void {
+        const version = this.selectedVersion();
+
+        if (!version || !this.canGenerateRecordsFile()) {
+            return;
+        }
+
+        this.downloadingRecords.set(true);
+        this.documentError.set('');
+
+        this.applicationService
+            .downloadRecordsFile(version.version_id)
+            .subscribe({
+                next: blob => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.download =
+                        `Transcript_of_Records_v${version.version_id}.pdf`;
+
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    this.downloadingRecords.set(false);
+                    this.loadApplication();
+                },
+                error: error => {
+                    this.documentError.set(
+                        error.error?.message ??
+                        'Impossibile scaricare il Transcript of Records.'
+                    );
+                    this.downloadingRecords.set(false);
+                }
+            });
+    }
+
+    uploadRecordsFile(event: FileUploadHandlerEvent): void {
+        const version = this.selectedVersion();
+        const file = event.files[0];
+
+        if (!version || !file || !this.canUploadRecordsFile()) {
+            return;
+        }
+
+        this.uploadingTranscript.set(true);
+        this.documentError.set('');
+        this.documentSuccess.set('');
+
+        this.applicationService
+            .uploadRecordsFile(version.version_id, file)
+            .subscribe({
+                next: () => {
+                    this.uploadingTranscript.set(false);
+                    this.documentSuccess.set(
+                        'Transcript of Records caricato. In attesa della valutazione del referente.'
+                    );
+                    this.loadApplication();
+                },
+                error: error => {
+                    this.uploadingTranscript.set(false);
+                    this.documentError.set(
+                        error.error?.message ??
+                        'Impossibile caricare il Transcript of Records.'
+                    );
+                }
+            });
+    }
+
+    downloadUploadedRecordsFile(): void {
+        const version = this.selectedVersion();
+
+        if (!version || !this.canDownloadUploadedRecordsFile()) {
+            return;
+        }
+
+        this.downloadingRecords.set(true);
+        this.documentError.set('');
+
+        this.applicationService
+            .downloadUploadedRecordsFile(version.version_id)
+            .subscribe({
+                next: blob => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.download =
+                        `Transcript_of_Records_v${version.version_id}.pdf`;
+
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    this.downloadingRecords.set(false);
+                },
+                error: () => {
+                    this.documentError.set(
+                        'Impossibile scaricare il Transcript of Records caricato.'
+                    );
+                    this.downloadingRecords.set(false);
+                }
+            });
     }
 }

@@ -241,6 +241,68 @@
 
                             }
 
+                            @if (canEnterMobilityDates()) {
+
+                                <div class="mobility-dates-form">
+                                    <h3>Inserisci le date della mobilità</h3>
+                                    <p>
+                                        Indica le date effettive di arrivo e partenza.
+                                        La data di partenza deve essere successiva a quella di arrivo.
+                                    </p>
+
+                                    <div class="mobility-date-fields">
+                                        <div class="mobility-date-field">
+                                            <label for="arrival-date">Data di arrivo</label>
+                                            <input
+                                                id="arrival-date"
+                                                type="date"
+                                                [ngModel]="arrivalDate()"
+                                                (ngModelChange)="arrivalDate.set($event)"
+                                                [disabled]="mobilityDatesLoading()"
+                                            />
+                                        </div>
+
+                                        <div class="mobility-date-field">
+                                            <label for="departure-date">Data di partenza</label>
+                                            <input
+                                                id="departure-date"
+                                                type="date"
+                                                [ngModel]="departureDate()"
+                                                (ngModelChange)="departureDate.set($event)"
+                                                [disabled]="mobilityDatesLoading()"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    @if (mobilityDatesError()) {
+                                        <p-message severity="error">
+                                            {{ mobilityDatesError() }}
+                                        </p-message>
+                                    }
+
+                                    @if (
+                                        arrivalDate() &&
+                                        departureDate() &&
+                                        arrivalDate() >= departureDate()
+                                    ) {
+                                        <small class="validation-hint">
+                                            La data di partenza deve essere successiva a quella di arrivo.
+                                        </small>
+                                    }
+
+                                    <div class="next-action-buttons">
+                                        <p-button
+                                            label="Salva date"
+                                            icon="pi pi-calendar-plus"
+                                            [loading]="mobilityDatesLoading()"
+                                            [disabled]="!canSubmitMobilityDates()"
+                                            (onClick)="saveMobilityDates()"
+                                        />
+                                    </div>
+                                </div>
+
+                            }
+
                             @if (canUploadLearningAgreement()) {
 
                             <div class="next-action-buttons">
@@ -477,6 +539,22 @@
 
                         </div>
 
+                        @if (learningAgreementStatusLoading()) {
+
+                        <p-message severity="info">
+                            Controllo del Learning Agreement in corso...
+                        </p-message>
+
+                        }
+
+                        @if (learningAgreementStatusError()) {
+
+                        <p-message severity="error">
+                            {{ learningAgreementStatusError() }}
+                        </p-message>
+
+                        }
+
                         @if (documentError()) {
 
                         <p-message severity="error">
@@ -503,7 +581,7 @@
 
                                 <div class="document-info">
 
-                                    <h3>Learning Agreement</h3>
+                                    <h3>Documenti della mobilità</h3>
 
                                     <span>
                                         Versione {{ version.version_number }}
@@ -553,6 +631,107 @@
                             
                             }
 
+                            @if (canDownloadUploadedRecordsFile()) {
+
+                                <p-divider />
+
+                                <div class="document-download">
+                                    <div class="document-info">
+                                        <strong>Transcript of Records</strong>
+                                        <span>
+                                            Scarica il Transcript of Records caricato per la valutazione.
+                                        </span>
+                                    </div>
+
+                                    <p-button
+                                        label="Scarica Transcript caricato"
+                                        icon="pi pi-download"
+                                        [outlined]="true"
+                                        [loading]="downloadingRecords()"
+                                        (onClick)="downloadUploadedRecordsFile()"
+                                    />
+                                </div>
+
+                            }
+
+                            @if (
+                                isStudent() &&
+                                currentState() === 'mobility in progress'
+                            ) {
+
+                                <p-divider />
+
+                                <div class="document-download">
+                                    <div class="document-info">
+                                        <strong>Transcript of Records</strong>
+                                        <span>
+                                            Quando tutti gli esami sono registrati nel libretto, genera e scarica il PDF.
+                                        </span>
+                                    </div>
+
+                                    <p-button
+                                        label="Genera e scarica Transcript"
+                                        icon="pi pi-download"
+                                        [loading]="downloadingRecords()"
+                                        [disabled]="!canGenerateRecordsFile()"
+                                        (onClick)="downloadRecordsFile()"
+                                    />
+                                </div>
+
+                                @if (mappingsLoading()) {
+                                    <p-message severity="info">
+                                        Controllo dei voti registrati in corso...
+                                    </p-message>
+                                } @else if (mappingsError()) {
+                                    <p-message severity="error">
+                                        {{ mappingsError() }}
+                                    </p-message>
+                                } @else if (!allExamsRecorded()) {
+                                    <p-message severity="info">
+                                        Registra voto e data di tutti gli esami nel Libretto per generare il Transcript.
+                                    </p-message>
+                                }
+
+                            }
+
+                            @if (canUploadRecordsFile()) {
+
+                                <p-divider />
+
+                                <h3>Carica Transcript of Records</h3>
+
+                                <p class="section-description">
+                                    Carica il PDF scaricato per inviarlo alla valutazione del referente.
+                                </p>
+
+                                <p-fileupload
+                                    name="TRANSCRIPT_OF_RECORDS"
+                                    accept="application/pdf"
+                                    [multiple]="false"
+                                    [customUpload]="true"
+                                    [disabled]="uploadingTranscript()"
+                                    chooseLabel="Seleziona PDF"
+                                    uploadLabel="Carica Transcript"
+                                    cancelLabel="Annulla"
+                                    (uploadHandler)="uploadRecordsFile($event)"
+                                >
+                                    <ng-template #empty>
+                                        <div class="upload-placeholder">
+                                            <i class="pi pi-cloud-upload"></i>
+                                            <strong>Trascina qui il Transcript of Records</strong>
+                                            <span>Formato supportato: PDF</span>
+                                        </div>
+                                    </ng-template>
+                                </p-fileupload>
+
+                                @if (uploadingTranscript()) {
+                                    <p-message severity="info">
+                                        Caricamento del Transcript in corso...
+                                    </p-message>
+                                }
+
+                            }
+
                             @if (canUploadLearningAgreement()) {
 
                             <p-divider />
@@ -596,6 +775,14 @@
                             </p-message>
 
                             }
+
+                            }
+
+                            @if (hasUploadedLearningAgreement()) {
+
+                            <p-message severity="success">
+                                Il Learning Agreement è già stato caricato per questa versione.
+                            </p-message>
 
                             }
 
@@ -676,8 +863,14 @@
             </p-message>
         
         }
+
+        @if (mobilityDatesSuccess()) {
+            <p-message severity="success">
+                {{ mobilityDatesSuccess() }}
+            </p-message>
+        }
         
-        @if (canReviewLearningAgreement()) {
+        @if (canReviewLearningAgreement() || canReviewTranscript()) {
         
             @if (selectedVersion(); as version) {
         
@@ -690,6 +883,71 @@
             }
         
         }
+
+        @if (canStaffApprove()) {
+
+            <div class="next-action">
+                <h3>
+                    <i class="pi pi-check-square"></i>
+                    Valutazione staff
+                </h3>
+                <p>
+                    {{ staffApprovalTitle() }}
+                </p>
+                @if (staffApprovalError()) {
+                    <p-message severity="error">
+                        {{ staffApprovalError() }}
+                    </p-message>
+                }
+                <div class="next-action-buttons">
+                    <p-button
+                        [label]="currentState() === 'waiting exam score approval by staff'
+                            ? 'Approva Transcript of Records'
+                            : 'Approva Learning Agreement'"
+                        icon="pi pi-check"
+                        severity="success"
+                        (onClick)="staffApprovalVisible.set(true)"
+                    />
+                </div>
+            </div>
+
+        }
+
+        <p-dialog
+            header="Conferma approvazione"
+            [visible]="staffApprovalVisible()"
+            (visibleChange)="staffApprovalVisible.set($event)"
+            [modal]="true"
+            [draggable]="false"
+            [resizable]="false"
+            [closable]="!staffApprovalLoading()"
+            [closeOnEscape]="!staffApprovalLoading()"
+            [style]="{ width: 'min(95vw, 500px)' }"
+        >
+            <p>{{ staffApprovalTitle() }}</p>
+            <p-message severity="info">
+                Questa operazione aggiornerà lo stato dell’Application.
+            </p-message>
+
+            <ng-template #footer>
+                <p-button
+                    label="Annulla"
+                    severity="secondary"
+                    [outlined]="true"
+                    [disabled]="staffApprovalLoading()"
+                    (onClick)="staffApprovalVisible.set(false)"
+                />
+                <p-button
+                    label="Conferma"
+                    icon="pi pi-check"
+                    severity="success"
+                    [loading]="staffApprovalLoading()"
+                    [disabled]="staffApprovalLoading()"
+                    (onClick)="approveAsStaff()"
+                />
+            </ng-template>
+        </p-dialog>
+
         <app-application-edit-mapping
     [application]="application()"
     [version]="selectedVersion()"

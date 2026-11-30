@@ -10,8 +10,12 @@ import {
   CoursesResponse,
   MappingCoursesResponse,
   UpdateApplicationRequest,
+  UpdateMobilityDatesRequest,
   ReferentApplicationsResponse,
-  ReferentApprovalRequest
+  ReferentApprovalRequest,
+  RecordExamRequest,
+  RecordExamResponse,
+  LearningAgreementUploadStatusResponse
 } from './application.model';
 
 
@@ -66,12 +70,47 @@ export class ApplicationService {
     );
   }
 
+  recordExam(data: RecordExamRequest): Observable<RecordExamResponse> {
+    return this.http.post<RecordExamResponse>(
+      '/api/exams',
+      data
+    );
+  }
+
   downloadLearningAgreement(versionId: number): Observable<Blob> {
     return this.http.get(
         `/api/versions/${versionId}/learning-agreement`,
         {
             responseType: 'blob'
         }
+    );
+  }
+
+  downloadRecordsFile(versionId: number): Observable<Blob> {
+    return this.http.get(
+      `/api/versions/${versionId}/records-file`,
+      {
+        responseType: 'blob'
+      }
+    );
+  }
+
+  downloadUploadedRecordsFile(versionId: number): Observable<Blob> {
+    return this.http.get(
+      `/api/versions/${versionId}/records-file/uploaded`,
+      {
+        responseType: 'blob'
+      }
+    );
+  }
+
+  uploadRecordsFile(versionId: number, file: File): Observable<unknown> {
+    const formData = new FormData();
+    formData.append('TRANSCRIPT_OF_RECORDS', file);
+
+    return this.http.post(
+      `/api/versions/${versionId}/records-file`,
+      formData
     );
   }
 
@@ -90,6 +129,14 @@ export class ApplicationService {
     );
 }
 
+getLearningAgreementUploadStatus(
+  versionId: number
+): Observable<LearningAgreementUploadStatusResponse> {
+  return this.http.get<LearningAgreementUploadStatusResponse>(
+    `/api/versions/${versionId}/learning-agreement/status`
+  );
+}
+
 updateApplication(
   applicationId: number | string,
   data: UpdateApplicationRequest
@@ -98,6 +145,16 @@ updateApplication(
   return this.http.put(
       `/api/applications/${applicationId}`,
       data
+  );
+}
+
+updateMobilityDates(
+  applicationId: number | string,
+  data: UpdateMobilityDatesRequest
+): Observable<unknown> {
+  return this.http.patch(
+    `/api/applications/${applicationId}/mobility-dates`,
+    data
   );
 }
 
@@ -119,6 +176,22 @@ referentApproval(
   return this.http.post(
       `/api/applications/${applicationId}/version/${versionId}/referent-approval`,
       data
+  );
+}
+
+getStaffApplications(): Observable<StudentApplicationsResponse> {
+  return this.http.get<StudentApplicationsResponse>(
+    '/api/applications'
+  );
+}
+
+staffApproval(
+  applicationId: number | string,
+  versionId: number | string
+): Observable<unknown> {
+  return this.http.post(
+    `/api/applications/${applicationId}/version/${versionId}/staff-approval`,
+    {}
   );
 }
 

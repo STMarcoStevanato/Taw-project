@@ -12,9 +12,44 @@ import {
 } from '@angular/common/http';
 
 import { providePrimeNG } from 'primeng/config';
+import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
 import { routes } from './app.routes';
+
+const TawPreset = definePreset(Aura, {
+  semantic: {
+    primary: {
+      50: '{blue.50}',
+      100: '{blue.100}',
+      200: '{blue.200}',
+      300: '{blue.300}',
+      400: '{blue.400}',
+      500: '{blue.500}',
+      600: '{blue.600}',
+      700: '{blue.700}',
+      800: '{blue.800}',
+      900: '{blue.900}',
+      950: '{blue.950}'
+    },
+    colorScheme: {
+      light: {
+        primary: {
+          color: '{blue.700}',
+          contrastColor: '#ffffff',
+          hoverColor: '{blue.800}',
+          activeColor: '{blue.900}'
+        },
+        highlight: {
+          background: '{blue.50}',
+          focusBackground: '{blue.100}',
+          color: '{blue.800}',
+          focusColor: '{blue.900}'
+        }
+      }
+    }
+  }
+});
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -30,7 +65,7 @@ export const appConfig: ApplicationConfig = {
 
     providePrimeNG({
       theme: {
-        preset: Aura,
+        preset: TawPreset,
         options: {
           darkModeSelector: false
         }

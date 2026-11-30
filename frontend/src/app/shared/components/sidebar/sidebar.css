@@ -1,129 +1,4 @@
 
-/*.sidebar {
-    width: 250px;
-    min-height: 100vh;
-    background: #172b4d;
-    color: white;
-    padding: 24px 16px;
-  }
-  
-  .sidebar-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    margin-bottom: 32px;
-    font-size: 17px;
-    font-weight: 700;
-  }
-  
-  .sidebar-header i {
-    font-size: 22px;
-    color: #93c5fd;
-  }
-  
-  .sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .sidebar-menu a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 8px;
-    color: #cbd5e1;
-    text-decoration: none;
-    transition: background 0.2s;
-  }
-  
-  .sidebar-menu a:hover {
-    background: #263e63;
-    color: white;
-  }
-  
-  .sidebar-menu a.active {
-    background: #2563eb;
-    color: white;
-  }
-  
-  .sidebar-menu i {
-    font-size: 18px;
-  }
-  
-  @media (max-width: 768px) {
-    .sidebar {
-      width: 100%;
-      min-height: auto;
-    }
-  }
-
-  .sidebar {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    width: 260px;
-    background: #ffffff;
-    border-right: 1px solid #e5e7eb;
-  }
-  
-  .sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
-  
-  .sidebar-footer {
-    margin-top: auto;
-    padding: 16px;
-    border-top: 1px solid #e5e7eb;
-  
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .footer-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  
-    width: 100%;
-    padding: 12px 14px;
-  
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-  
-    color: #374151;
-    font-size: 14px;
-    font-family: inherit;
-    text-decoration: none;
-    text-align: left;
-    cursor: pointer;
-  
-    transition: background 0.2s;
-  }
-  
-  .footer-link:hover {
-    background: #f3f4f6;
-  }
-  
-  .logout-button {
-    color: #dc2626;
-  }
-  
-  .logout-button:hover {
-    background: #fef2f2;
-  }*/
-
-
 :host {
   display: block;
   flex: 0 0 260px;
@@ -138,9 +13,9 @@
   height: 100dvh;
   box-sizing: border-box;
 
-  background: #ffffff;
-  border-right: 1px solid #e5e7eb;
-  color: #374151;
+  background: var(--app-surface);
+  border-right: 1px solid var(--app-border);
+  color: var(--app-ink);
 
   position: sticky;
   top: 0;
@@ -160,7 +35,7 @@
 
 .sidebar-header i {
   font-size: 22px;
-  color: #2563eb;
+  color: var(--app-primary);
 }
 
 /* MENU */
@@ -184,20 +59,25 @@
   padding: 14px 16px;
   border-radius: 8px;
 
-  color: #475569;
+  color: var(--app-muted);
   text-decoration: none;
 
   transition: background 0.2s;
 }
 
 .sidebar-menu a:hover {
-  background: #f1f5f9;
+  background: var(--app-background);
 }
 
 .sidebar-menu a.active {
-  background: #eff6ff;
-  color: #2563eb;
+  background: color-mix(in srgb, var(--app-primary) 8%, var(--app-surface));
+  color: var(--app-primary);
   font-weight: 600;
+}
+
+.sidebar-menu a.active:hover {
+  background: color-mix(in srgb, var(--app-primary) 12%, var(--app-surface));
+  color: var(--app-primary-hover);
 }
 
 .sidebar-menu i {
@@ -209,7 +89,7 @@
 .sidebar-footer {
   margin-top: auto;
   padding: 16px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--app-border);
 
   display: flex;
   flex-direction: column;
@@ -228,7 +108,7 @@
   border-radius: 8px;
   background: transparent;
 
-  color: #374151;
+  color: var(--app-ink);
   font-size: 14px;
   font-family: inherit;
   text-decoration: none;
@@ -237,15 +117,15 @@
 }
 
 .footer-link:hover {
-  background: #f3f4f6;
+  background: var(--app-background);
 }
 
 .logout-button {
-  color: #dc2626;
+  color: var(--app-danger);
 }
 
 .logout-button:hover {
-  background: #fef2f2;
+  background: color-mix(in srgb, var(--app-danger) 8%, var(--app-surface));
 }
 
 /* MOBILE */
@@ -261,7 +141,7 @@
     min-height: 0;
     position: static;
     border-right: none;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--app-border);
   }
 
   .sidebar-header {
@@ -300,7 +180,7 @@
 
   border-radius: 999px;
 
-  background: #dc2626;
+  background: var(--app-danger);
   color: #ffffff;
 
   font-size: 11px;
@@ -309,7 +189,7 @@
 }
 
 .notification-link.active .notification-badge {
-  background: #dc2626;
+  background: var(--app-danger);
   color: #ffffff;
 }
 

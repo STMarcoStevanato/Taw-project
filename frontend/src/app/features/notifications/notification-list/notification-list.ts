@@ -236,6 +236,9 @@ import {
         case 'awaiting learning agreement approval by referent':
           return 'Learning Agreement in attesa di approvazione';
   
+        case 'awaiting learning agreement':
+          return 'Carica il Learning Agreement aggiornato';
+
         case 'rejected by referent':
           return 'Learning Agreement rifiutato';
   
@@ -253,7 +256,7 @@ import {
           return 'Modifiche al Learning Agreement da approvare';
   
         case 'getting exam score':
-          return 'Registrazione dei risultati degli esami';
+          return 'Transcript of Records da caricare';
   
         case 'waiting exam score approval by referent':
           return 'Risultati degli esami da approvare';
@@ -284,6 +287,9 @@ import {
         case 'rejected by referent':
           return 'pi pi-times-circle';
   
+        case 'awaiting learning agreement':
+          return 'pi pi-upload';
+
         case 'awaiting learning agreement approval by referent':
         case 'awaiting changes approval':
         case 'awaiting la changes approval':
@@ -300,7 +306,7 @@ import {
           return 'pi pi-globe';
   
         case 'getting exam score':
-          return 'pi pi-graduation-cap';
+          return 'pi pi-upload';
   
         case 'canceled':
           return 'pi pi-ban';
@@ -327,6 +333,9 @@ import {
         case 'awaiting la changes approval':
         case 'waiting exam score approval by referent':
           return 'warn';
+
+        case 'awaiting learning agreement':
+          return 'info';
   
         case 'awaiting learning agreement approval by staff':
         case 'pre departure completed':

@@ -182,6 +182,60 @@ p-tab {
     color: var(--p-text-muted-color);
 }
 
+.mobility-dates-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--p-content-border-color);
+}
+
+.mobility-dates-form h3,
+.mobility-dates-form p {
+    margin: 0;
+}
+
+.mobility-dates-form p {
+    color: var(--p-text-muted-color);
+}
+
+.mobility-date-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.mobility-date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mobility-date-field label {
+    font-size: 13px;
+    color: var(--p-text-muted-color);
+}
+
+.mobility-date-field input {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    color: var(--p-text-color);
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 6px;
+    font: inherit;
+}
+
+.mobility-date-field input:focus {
+    outline: 1px solid var(--p-primary-color);
+    border-color: var(--p-primary-color);
+}
+
+.validation-hint {
+    color: var(--p-red-500);
+}
+
 .next-action-buttons {
     display: flex;
     justify-content: flex-end;
@@ -267,6 +321,10 @@ p-tab {
 @media (max-width: 600px) {
 
     .information-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mobility-date-fields {
         grid-template-columns: 1fr;
     }
 

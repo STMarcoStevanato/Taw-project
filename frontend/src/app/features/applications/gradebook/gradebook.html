@@ -1,0 +1,159 @@
+<section class="gradebook-page">
+  <header class="page-header">
+    <div>
+      <h1>Libretto</h1>
+      <p>Consulta i voti degli esami esteri e registrali durante la mobilità.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-container">
+      <p-progress-spinner />
+      <span>Caricamento libretto...</span>
+    </div>
+  } @else if (errorMessage()) {
+    <p-message severity="error">{{ errorMessage() }}</p-message>
+  } @else if (!applications().length) {
+    <p-message severity="info">Non hai ancora Application da visualizzare.</p-message>
+  } @else {
+    @for (entry of applications(); track entry.application.application_id) {
+      <p-card styleClass="application-card">
+        <ng-template #title>
+          <div class="application-title">
+            <div>
+              <span class="application-reference">
+                Application #{{ entry.application.application_id }} ·
+                {{ entry.application.academic_year }}
+              </span>
+              <h2>{{ entry.application.host_institution.name }}</h2>
+            </div>
+            <p-tag
+              [value]="entry.application.current_state.name"
+              [severity]="canRecordExams(entry.application) ? 'success' : 'secondary'"
+              [rounded]="true"
+            />
+          </div>
+        </ng-template>
+
+        @if (!entry.mappings.length) {
+          <p class="empty-mappings">Nessun mapping attivo per questa Application.</p>
+        } @else {
+          <p-table
+            [value]="entry.mappings"
+            [stripedRows]="true"
+            [scrollable]="true"
+            [tableStyle]="{ 'min-width': '760px' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th>Esame presso l’università ospitante</th>
+                <th>Esame Ca’ Foscari</th>
+                <th>Voto estero</th>
+                <th>Data esame</th>
+                <th>Registrazione</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-mapping>
+              <tr>
+                <td>
+                  @for (course of getCourses(mapping, 'foreign'); track course.university_courses_id) {
+                    <div class="course-info">
+                      <strong>{{ course.course_name }}</strong>
+                      <span>{{ course.course_code }} · {{ course.credits }} ECTS</span>
+                    </div>
+                  } @empty {
+                    <span>—</span>
+                  }
+                </td>
+                <td>
+                  @for (course of getCourses(mapping, 'cafoscari'); track course.university_courses_id) {
+                    <div class="course-info">
+                      <strong>{{ course.course_name }}</strong>
+                      <span>{{ course.course_code }} · {{ course.credits }} CFU</span>
+                    </div>
+                  } @empty {
+                    <span>—</span>
+                  }
+                </td>
+                <td>
+                  @if (getRecordedExam(mapping); as exam) {
+                    <p-tag [value]="'' + exam.foreign_score" severity="info" />
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+                <td>
+                  @if (getRecordedExam(mapping); as exam) {
+                    {{ formatDate(exam.exam_date) }}
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+                <td>
+                  @if (getRecordedExam(mapping)) {
+                    <span class="recorded-label"><i class="pi pi-check-circle"></i> Registrato</span>
+                  } @else if (canRecordExams(entry.application)) {
+                    <div class="exam-form">
+                      <label>
+                        <span class="visually-hidden">Voto estero</span>
+                        <input
+                          type="number"
+                          min="18"
+                          max="30"
+                          step="1"
+                          placeholder="18–30"
+                          [ngModel]="scoreDrafts()[mapping.mappingId] ?? null"
+                          (ngModelChange)="setScore(mapping.mappingId, $event)"
+                          [disabled]="submittingMappingId() === mapping.mappingId"
+                        />
+                      </label>
+                      @if (scoreError(mapping.mappingId)) {
+                        <span class="form-error">{{ scoreError(mapping.mappingId) }}</span>
+                      }
+                      <label>
+                        <span class="visually-hidden">Data esame</span>
+                        <input
+                          type="date"
+                          [min]="entry.application.arrival_date?.slice(0, 10) ?? null"
+                          [ngModel]="dateDrafts()[mapping.mappingId] ?? ''"
+                          (ngModelChange)="setExamDate(mapping.mappingId, $event)"
+                          [disabled]="submittingMappingId() === mapping.mappingId"
+                        />
+                      </label>
+                      @if (
+                        dateDrafts()[mapping.mappingId] &&
+                        entry.application.arrival_date &&
+                        dateDrafts()[mapping.mappingId] < entry.application.arrival_date.slice(0, 10)
+                      ) {
+                        <span class="form-error">La data dell’esame non può precedere l’arrivo.</span>
+                      }
+                      <p-button
+                        label="Salva"
+                        icon="pi pi-save"
+                        size="small"
+                        [loading]="submittingMappingId() === mapping.mappingId"
+                        [disabled]="!canSubmit(mapping, entry.application)"
+                        (onClick)="submitExam(entry, mapping)"
+                      />
+                    </div>
+                    @if (examErrors()[mapping.mappingId]) {
+                      <p class="form-error">{{ examErrors()[mapping.mappingId] }}</p>
+                    }
+                    @if (savedMappingId() === mapping.mappingId) {
+                      <p class="form-success">Voto registrato.</p>
+                    }
+                  } @else {
+                    <span class="muted-label">Disponibile durante la mobilità</span>
+                  }
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr><td colspan="5">Nessun esame presente nel piano di studi.</td></tr>
+            </ng-template>
+          </p-table>
+        }
+      </p-card>
+    }
+  }
+</section>

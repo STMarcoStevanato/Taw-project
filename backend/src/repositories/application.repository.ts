@@ -27,6 +27,8 @@ export const getAllApplications = async (): Promise<Application[]> => {
 
       a.current_state_id::text as current_state_id,
       cs.name as current_state_name,
+      a.arrival_date,
+      a.departure_date,
       a.academic_year as academic_year,
       a.expected_mobility_period as expected_mobility_period,
 
@@ -89,6 +91,8 @@ export const getAllApplications = async (): Promise<Application[]> => {
       current_state_id: row.current_state_id,
       name: row.current_state_name,
     },
+    arrival_date: row.arrival_date,
+    departure_date: row.departure_date,
     academic_year: row.academic_year,
     expected_mobility_period: row.expected_mobility_period,
     versions: row.versions,
@@ -114,6 +118,8 @@ export const getStudentApplications = async (studentId: number): Promise<Applica
 
       a.current_state_id::text as current_state_id,
       cs.name as current_state_name,
+      a.arrival_date,
+      a.departure_date,
       a.academic_year as academic_year,
       a.expected_mobility_period as expected_mobility_period,
 
@@ -169,6 +175,8 @@ export const getStudentApplications = async (studentId: number): Promise<Applica
       current_state_id: row.current_state_id,
       name: row.current_state_name
     },
+    arrival_date: row.arrival_date,
+    departure_date: row.departure_date,
     academic_year: row.academic_year,
     expected_mobility_period: row.expected_mobility_period,
     versions: row.versions
@@ -757,11 +765,17 @@ export const updateMobilityDates = async (
 
     const query = `
       UPDATE applications
-      SET arrival_date = $1, departure_date = $2
-      WHERE application_id = $3 AND student_id = $4
+      SET arrival_date = $1, departure_date = $2, current_state_id = $3
+      WHERE application_id = $4 AND student_id = $5
       RETURNING *;
     `;
-    const result = await client.query(query, [arrival_date, departure_date, application_id, student_id]);
+    const result = await client.query(query, [
+      arrival_date,
+      departure_date,
+      to_state_id,
+      application_id,
+      student_id
+    ]);
 
     const transitionQuery = `
       INSERT INTO application_state_transitions (

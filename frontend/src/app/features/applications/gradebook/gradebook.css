@@ -1,0 +1,130 @@
+.gradebook-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.page-header h1,
+.application-title h2 {
+  margin: 0;
+}
+
+.page-header p {
+  margin: 8px 0 0;
+  color: var(--p-text-muted-color);
+}
+
+.application-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.application-title h2 {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.application-reference {
+  color: var(--p-text-muted-color);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.course-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 0;
+}
+
+.course-info span,
+.muted-label {
+  color: var(--p-text-muted-color);
+  font-size: 12px;
+}
+
+.exam-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.exam-form input {
+  box-sizing: border-box;
+  min-height: 36px;
+  max-width: 138px;
+  padding: 6px 8px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 6px;
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  font: inherit;
+}
+
+.exam-form input:focus {
+  outline: 1px solid var(--p-primary-color);
+  border-color: var(--p-primary-color);
+}
+
+.recorded-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--p-green-600);
+  font-size: 13px;
+}
+
+.form-error,
+.form-success {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.form-error {
+  color: var(--p-red-500);
+}
+
+.form-success {
+  color: var(--p-green-600);
+}
+
+.empty-mappings {
+  margin: 0;
+  color: var(--p-text-muted-color);
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px;
+  color: var(--p-text-muted-color);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .application-title {
+    flex-direction: column;
+  }
+}

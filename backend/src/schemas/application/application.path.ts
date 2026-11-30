@@ -550,7 +550,7 @@ registry.registerPath({
     description: `
     Allows a student to submit a new version of their application under the following scenarios:
     1. **State REJECTED_BY_REFERENT**: Allows full modification of all fields (host institution, academic year, mobility period, and course mappings). The application transitions to \`AWAITING_LEARNING_AGREEMENT_APPROVAL_BY_REFERENT\`.
-    2. **State MOBILITY_IN_PROGRESS**: Allows changes strictly to course \`mappings\`. Structural header fields (\`host_institution_id\`, \`academic_year\`, \`expected_mobility_period\`) must remain identical, and courses with already registered exams (\`recognized_exams\`) cannot be removed. The application transitions to \`AWAITING_LA_CHANGES_APPROVAL\`.
+    2. **State MOBILITY_IN_PROGRESS**: Allows changes strictly to course \`mappings\`. Structural header fields (\`host_institution_id\`, \`academic_year\`, \`expected_mobility_period\`) must remain identical, and courses with already registered exams (\`recognized_exams\`) cannot be removed. The application transitions to \`AWAITING_LEARNING_AGREEMENT\` while the student uploads the updated Learning Agreement. After upload, it transitions to \`AWAITING_CHANGES_APPROVAL\` for the referent's review.
     `,
     tags: ["Applications"],
     security: [

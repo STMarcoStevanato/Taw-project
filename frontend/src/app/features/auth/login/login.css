@@ -5,7 +5,7 @@
     justify-content: center;
     align-items: center;
     padding: 24px;
-    background: #f4f7fb;
+    background: var(--app-background);
   }
   
   .login-card {
@@ -46,7 +46,7 @@
   }
   
   .error-message {
-    color: #dc2626;
+    color: var(--app-danger);
     font-size: 14px;
     margin: 0;
   }
@@ -61,16 +61,17 @@
   
   .register-link p {
     margin: 0;
-    color: #64748b;
+    color: var(--app-muted);
   }
   
   .register-link a {
-    color: #2563eb;
+    color: var(--app-primary);
     font-weight: 600;
     text-decoration: none;
   }
   
   .register-link a:hover {
+    color: var(--app-primary-hover);
     text-decoration: underline;
   }
   

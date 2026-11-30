@@ -39,7 +39,7 @@
   }
   
   .field-error {
-    color: #dc2626;
+    color: var(--app-danger);
     font-size: 12px;
   }
   

@@ -57,9 +57,18 @@ export const APPLICATION_STATES: Record<string, ApplicationStateInfo> = {
         description:
             'La mobilità presso l’università ospitante è in corso.',
         nextStep:
-            'Aggiornare le date di mobilità ed eventualmente modificare il piano di studi.',
+            'Registrare i voti nel Libretto e, completati tutti gli esami, scaricare il Transcript of Records.',
         responsibleRole: 'students',
         severity: 'success'
+    },
+
+    'awaiting learning agreement': {
+        description:
+            'Le modifiche al piano di studi sono state inviate.',
+        nextStep:
+            'Caricare il Learning Agreement aggiornato per inviarlo al referente.',
+        responsibleRole: 'students',
+        severity: 'info'
     },
 
     'awaiting changes approval': {
@@ -73,9 +82,9 @@ export const APPLICATION_STATES: Record<string, ApplicationStateInfo> = {
 
     'getting exam score': {
         description:
-            'La mobilità è terminata ed è necessario completare i risultati degli esami.',
+            'Tutti gli esami sono stati registrati e il Transcript of Records deve essere caricato.',
         nextStep:
-            'Inserire voti e date degli esami e caricare il Transcript of Records.',
+            'Caricare il Transcript of Records generato dal sistema.',
         responsibleRole: 'students',
         severity: 'info'
     },

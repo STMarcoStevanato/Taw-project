@@ -139,6 +139,32 @@ export interface MappingCoursesResponse {
   data: MappingCourse[];
 }
 
+export interface RecordExamRequest {
+  mapping_id: number;
+  exam_date: string;
+  foreign_score: number;
+}
+
+export interface RecognizedExam {
+  recognized_exam_id: number;
+  mapping_id: number;
+  exam_date: string;
+  foreign_score: number;
+  created_at: string;
+}
+
+export interface RecordExamResponse {
+  status: string;
+  data: RecognizedExam;
+}
+
+export interface LearningAgreementUploadStatusResponse {
+  status: string;
+  data: {
+    uploaded: boolean;
+  };
+}
+
 export interface UpdateApplicationRequest {
   host_institution_id: number;
   academic_year: string;
@@ -148,6 +174,11 @@ export interface UpdateApplicationRequest {
       | 'full_year';
 
   mappings: CourseMappingRequest[];
+}
+
+export interface UpdateMobilityDatesRequest {
+  arrival_date: string;
+  departure_date: string;
 }
 
 export type ReferentApplicationsResponse = StudentApplicationsResponse;

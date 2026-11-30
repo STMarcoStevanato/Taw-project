@@ -18,6 +18,27 @@ export const insertLearningAgreement = async (
 
     try {
         await client.query("BEGIN");
+
+        const updateStateQuery = `
+            UPDATE applications
+            SET current_state_id = $1
+            WHERE application_id = $2
+              AND current_state_id = $3
+            RETURNING application_id
+        `;
+        const stateResult = await client.query(updateStateQuery, [
+            newState,
+            application_id,
+            currentState,
+        ]);
+
+        if (stateResult.rowCount !== 1) {
+            const error = new Error(
+                "Application state changed before the document upload could be completed"
+            ) as Error & { statusCode?: number };
+            error.statusCode = 409;
+            throw error;
+        }
         
         const insertQueryDocument = `
             INSERT INTO documents (

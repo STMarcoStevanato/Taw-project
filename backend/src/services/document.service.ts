@@ -40,6 +40,7 @@ export const UploadLearningAgreement = async (
         if (!(
             Number(application.current_state_id) === STATES.CREATED ||
             Number(application.current_state_id) === STATES.AWAITING_LEARNING_AGREEMENT_APPROVAL_BY_REFERENT ||
+            Number(application.current_state_id) === STATES.AWAITING_LEARNING_AGREEMENT ||
             Number(application.current_state_id) === STATES.AWAITING_CHANGES_APPROVAL
             )
         ) { 
@@ -53,6 +54,8 @@ export const UploadLearningAgreement = async (
 
         if (Number(application.current_state_id) === STATES.CREATED) 
             newState = STATES.AWAITING_LEARNING_AGREEMENT_APPROVAL_BY_REFERENT;
+        else if (Number(application.current_state_id) === STATES.AWAITING_LEARNING_AGREEMENT)
+            newState = STATES.AWAITING_CHANGES_APPROVAL;
         else 
             newState = Number(application.current_state_id);
 
@@ -77,6 +80,38 @@ export const UploadLearningAgreement = async (
 
         return newLearningAgreement;
     }
+
+export const getLearningAgreementUploadStatus = async (
+    version_id: number,
+    user_id: number
+) => {
+    const version = await getApplicationVersionById(version_id);
+    if (!version) {
+        const error = new Error("Version not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const application = await getApplicationById(version.application_id);
+    if (!application) {
+        const error = new Error("Application not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
+    if (Number(application.student_id) !== Number(user_id)) {
+        const error = new Error("User is not authorized to access this application version") as any;
+        error.statusCode = 403;
+        throw error;
+    }
+
+    const document = await getDocumentByVersionAndType(
+        version_id,
+        "LEARNING_AGREEMENT"
+    );
+
+    return { uploaded: document !== null };
+};
 
 export const getDocumentFileService = async (
     version_id: number,
@@ -130,7 +165,21 @@ export const getDocumentLearningAgreement = async (
         throw error;
     }
 
-    if (Number(application.student_id) !== Number(userId)) {
+    const authenticatedUser = await getUserById(userId);
+    if (!authenticatedUser) {
+        const error = new Error("User not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const isAuthorized =
+        (authenticatedUser.role === "students" &&
+            Number(application.student_id) === Number(userId)) ||
+        (authenticatedUser.role === "referents" &&
+            Number(application.referent_id) === Number(userId)) ||
+        authenticatedUser.role === "staff";
+
+    if (!isAuthorized) {
         const error = new Error("User is not authorized to access this learning agreement") as any;
         error.statusCode = 403;
         throw error;
@@ -143,7 +192,13 @@ export const getDocumentLearningAgreement = async (
         throw error;
     }
 
-    const user = await getUserById(userId);
+    const student = await getUserById(Number(application.student_id));
+    if (!student) {
+        const error = new Error("Student not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
     const referent = await getUserById(Number(application.referent_id));
     const university = await getUniversityById(Number(application.host_institution_id));
 
@@ -217,10 +272,10 @@ export const getDocumentLearningAgreement = async (
         },
 
         student: {
-            user_id: user.user_id,
-            name: user.name,
-            lastname: user.lastname,
-            email: user.email
+            user_id: student.user_id,
+            name: student.name,
+            lastname: student.lastname,
+            email: student.email
         },
 
         referent: {
@@ -352,6 +407,12 @@ export const UploadTraqnscriptOfRecords = async (  //POST
            throw error;
        }
 
+       if (Number(application.student_id) !== Number(user_id)) {
+           const error = new Error("User is not authorized to upload this Transcript of Records") as any;
+           error.statusCode = 403;
+           throw error;
+       }
+
       if (Number(application.current_state_id) !== STATES.GETTING_EXAM_SCORE) {
            const error = new Error("The application is not in the correct state for uploading the Transcript of Records.") as any;
            error.statusCode = 409;
@@ -379,6 +440,67 @@ export const UploadTraqnscriptOfRecords = async (  //POST
        );
 
        return newTranscriptOfRecords;
+};
+
+export const getUploadedTranscriptRecordsFile = async (
+    version_id: number,
+    user_id: number
+) => {
+    const version = await getApplicationVersionById(version_id);
+    if (!version) {
+        const error = new Error("Version not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const application = await getApplicationById(version.application_id);
+    if (!application) {
+        const error = new Error("Application not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const user = await getUserById(user_id);
+    if (!user) {
+        const error = new Error("User not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const isAuthorized =
+        (user.role === "students" &&
+            Number(application.student_id) === Number(user_id)) ||
+        (user.role === "referents" &&
+            Number(application.referent_id) === Number(user_id)) ||
+        user.role === "staff";
+
+    if (!isAuthorized) {
+        const error = new Error("User is not authorized to access this Transcript of Records") as any;
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if (![
+        STATES.WAITING_EXAM_SCORE_APPROVAL_BY_REFERENT,
+        STATES.WAITING_EXAM_SCORE_APPROVAL_BY_STAFF,
+        STATES.CLOSED
+    ].includes(Number(application.current_state_id))) {
+        const error = new Error("Transcript of Records is not available in the current application state") as any;
+        error.statusCode = 409;
+        throw error;
+    }
+
+    const transcript = await getDocumentByVersionAndType(
+        version_id,
+        "TRANSCRIPT_OF_RECORDS"
+    );
+    if (!transcript) {
+        const error = new Error("Transcript of Records not found") as any;
+        error.statusCode = 404;
+        throw error;
+    }
+
+    return getDocumentFileService(version_id, Number(transcript.document_id));
 };
 
 export const deleteTranscriptRecordsByIdService = async (

@@ -69,15 +69,20 @@ export class ApplicationReview {
         ].includes(state);
     });
 
-
-    readonly reviewTitle = computed(() =>
-
-        this.isChangesReview()
-
-            ? 'Valutazione modifiche al Learning Agreement'
-
-            : 'Valutazione Learning Agreement'
+    readonly isTranscriptReview = computed(() =>
+        normalizeApplicationState(this.application().current_state.name) ===
+        'waiting exam score approval by referent'
     );
+
+    readonly reviewTitle = computed(() => {
+        if (this.isTranscriptReview()) {
+            return 'Valutazione Transcript of Records';
+        }
+
+        return this.isChangesReview()
+            ? 'Valutazione modifiche al Learning Agreement'
+            : 'Valutazione Learning Agreement';
+    });
 
 
     readonly dialogTitle = computed(() =>

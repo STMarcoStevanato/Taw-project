@@ -1,7 +1,7 @@
 
 .home-page {
   min-height: 100vh;
-  background: #f4f7fb;
+  background: var(--app-background);
 }
 
 /* HERO */
@@ -17,7 +17,7 @@
 }
 
 .hero-label {
-  color: #2563eb;
+  color: var(--app-primary);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -26,14 +26,14 @@
 .hero h1 {
   font-size: clamp(36px, 5vw, 58px);
   line-height: 1.15;
-  color: #172b4d;
+  color: var(--app-ink);
   margin: 20px 0;
 }
 
 .hero p {
   font-size: 17px;
   line-height: 1.8;
-  color: #64748b;
+  color: var(--app-muted);
 }
 
 .hero-actions {
@@ -65,11 +65,11 @@
 
 .section-header h2 {
   font-size: 34px;
-  color: #172b4d;
+  color: var(--app-ink);
 }
 
 .section-header p {
-  color: #64748b;
+  color: var(--app-muted);
 }
 
 .program-grid {
@@ -79,10 +79,10 @@
 }
 
 .program-card {
-  background: white;
+  background: var(--app-surface);
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--app-border);
 }
 
 .program-card img {
@@ -96,13 +96,13 @@
 }
 
 .program-content h3 {
-  color: #1e293b;
+  color: var(--app-ink);
   font-size: 24px;
   margin: 0 0 12px;
 }
 
 .program-content p {
-  color: #64748b;
+  color: var(--app-muted);
   line-height: 1.7;
   margin: 0;
 }
