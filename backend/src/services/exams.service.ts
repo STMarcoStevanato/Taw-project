@@ -54,9 +54,16 @@ export const createRecognizedExam = async (
 
   const examDay = exam_date.slice(0, 10);
   const arrivalDay = new Date(application.arrival_date).toISOString().slice(0, 10);
+  const departureDay = new Date(application.departure_date).toISOString().slice(0, 10);
 
   if (examDay < arrivalDay) {
     const error = new Error("Exam date cannot be before application arrival date") as any;
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (examDay > departureDay) {
+    const error = new Error("Exam date cannot be after application departure date") as any;
     error.statusCode = 400;
     throw error;
   }
