@@ -48,8 +48,10 @@ export const getMappingDetail = async (mappingID: number) => {
     ) AS c(course_id, course_type)
     JOIN university_courses uc
       ON uc.university_courses_id = c.course_id
-    JOIN courses_list cl ON uc.course_id = cl.course_id
-    LEFT JOIN recognized_exams re ON m.mapping_id = re.mapping_id
+    JOIN courses_list cl
+      ON uc.course_id = cl.course_id
+    LEFT JOIN recognized_exams re
+      ON m.mapping_id = re.mapping_id
     WHERE m.mapping_id = $1;
   `;
 

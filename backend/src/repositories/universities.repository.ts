@@ -29,7 +29,7 @@ export const getAllUniversities = async (): Promise<University[]> => {
 
 export const getUniversityCourses = async (university_id: number): Promise<Course[]> => {
   const query = `
-    SELECT c.course_id, uc.course_code, c.course_name, uc.credits
+    SELECT c.course_id, uc.course_code, c.course_name, uc.credits, uc.university_courses_id
     FROM university_courses uc
     JOIN courses_list c ON uc.course_id = c.course_id
     WHERE uc.university_id = $1
@@ -38,6 +38,7 @@ export const getUniversityCourses = async (university_id: number): Promise<Cours
   const result = await pool.query(query, [university_id]);
 
   return result.rows.map(row => ({
+    university_courses_id: row.university_courses_id,
     course_id: row.course_id,
     code: row.course_code,
     name: row.course_name,
@@ -48,16 +49,16 @@ export const getUniversityCourses = async (university_id: number): Promise<Cours
 export const getValidCourseIds = async (courseIds: number[], university_id: number): Promise<number[]> => {
   if (courseIds.length === 0) return [];
   const query = `
-    SELECT uc.course_id
+    SELECT uc.university_courses_id
     FROM university_courses uc
     WHERE uc.university_id = $2
-      AND uc.course_id = ANY($1::bigint[]);
+      AND uc.university_courses_id = ANY($1::bigint[]);
   `;
 
   const result = await pool.query(query, [courseIds, university_id]);
 
   // Returns an array containing only the IDs found, e.g., [642, 643]
-  return result.rows.map((row) => Number(row.course_id));
+  return result.rows.map((row) => Number(row.university_courses_id));
 };
 
 export const findUniversityById = async (university_id: number): Promise<boolean> => {

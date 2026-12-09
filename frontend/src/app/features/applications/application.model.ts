@@ -109,6 +109,7 @@ export interface UniversitiesResponse {
 }
 
 export interface Course {
+  university_courses_id: string;
   course_id: string;
   code: string;
   name: string;

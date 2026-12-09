@@ -167,7 +167,7 @@ export class ApplicationEditMapping {
     readonly cafoscariCourseOptions = computed(() =>
         this.cafoscariCourses().map(course => ({
             label: `${course.code} - ${course.name} (${course.credits} CFU)`,
-            value: String(course.course_id)
+            value: String(course.university_courses_id)
         }))
     );
 
@@ -175,7 +175,7 @@ export class ApplicationEditMapping {
     readonly foreignCourseOptions = computed(() =>
         this.foreignCourses().map(course => ({
             label: `${course.code} - ${course.name} (${course.credits} ECTS)`,
-            value: String(course.course_id)
+            value: String(course.university_courses_id)
         }))
     );
 
@@ -216,7 +216,7 @@ export class ApplicationEditMapping {
 
         return this.cafoscariCourses()
             .filter(course =>
-                selectedIds.has(String(course.course_id))
+                selectedIds.has(String(course.university_courses_id))
             )
             .reduce(
                 (total, course) =>
@@ -236,7 +236,7 @@ export class ApplicationEditMapping {
 
         return this.foreignCourses()
             .filter(course =>
-                selectedIds.has(String(course.course_id))
+                selectedIds.has(String(course.university_courses_id))
             )
             .reduce(
                 (total, course) =>
